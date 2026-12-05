@@ -15,7 +15,11 @@ import org.json.JSONObject
 // Although this allows different clients to use different artifacts, since we only have one client
 // this is now the most important use case for this implementation. Instead, this implementation
 // aims to make it easier to test publisher changes without having to override the artifacts.
-val publisherVersion = "v6"
+val publisherVersion = "v7"
+
+// Pull request builds set this to publish under a group of their own, such as `v7-pr40-05d80fb`,
+// so that a client can build against a change before it is merged.
+val publisherVersionSuffix = System.getenv("PUBLISHER_VERSION_SUFFIX") ?: ""
 
 plugins {
     id("com.android.library") apply false
@@ -40,7 +44,7 @@ val packageJson = JSONObject(File("$rootDir/package.json").readText())
 val packageDevDependencies: JSONObject = packageJson.optJSONObject("devDependencies")
 val reactNativeVersion: String = packageDevDependencies.optString("react-native")
 
-val publishGroupId = "org.wordpress.react-native-libraries.$publisherVersion"
+val publishGroupId = "org.wordpress.react-native-libraries.$publisherVersion$publisherVersionSuffix"
 
 subprojects {
     apply(plugin = "maven-publish")

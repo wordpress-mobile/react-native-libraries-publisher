@@ -17,6 +17,14 @@ The main purpose of this repository is to ease the process of adding and upgradi
 
 If you need to publish the same versions of the artifacts but with a breaking change, such as an updated `compileSdkVersion`, then the `publisherVersion` in `build.gradle.kts` will need to be incremented. Please see the documentation for `publisherVersion` in `build.gradle.kts` for more details.
 
+### Testing a change before it's merged
+
+Every pull request build publishes all the libraries to S3 under a group of its own, so a client can build against the change first. The group is the usual one with `-pr<pull request number>-<first 7 characters of the commit>` added:
+
+```
+org.wordpress.react-native-libraries.v7-pr40-05d80fb:react-native-reanimated:3.6.2
+```
+
 ### When it's a new package
 1. Add the package to the `devDependencies` section of the [`package.json` file](./package.json).
 

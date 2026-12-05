@@ -24,3 +24,12 @@ steps:
       npm install
 
       .buildkite/publish-libraries.sh
+  - label: "Publish pull request build to S3"
+    plugins:
+      - *docker-container
+    if: build.pull_request.id != null
+    command: |
+      npm install
+
+      export PUBLISHER_VERSION_SUFFIX="-pr${BUILDKITE_PULL_REQUEST}-${BUILDKITE_COMMIT:0:7}"
+      .buildkite/publish-libraries.sh
