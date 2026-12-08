@@ -104,7 +104,9 @@ curl --fail --silent --show-error --location --output "$SOURCES/giflib.tar.bz2" 
     "https://launchpad.net/ubuntu/+archive/primary/+files/giflib_5.1.4.orig.tar.bz2"
 test "$(sha256sum < "$SOURCES/giflib.tar.bz2" | cut -d" " -f1)" = "df27ec3ff24671f80b29e6ab1c4971059c14ac3db95406884fc26574631ba8d5"
 mkdir -p "$SOURCES/giflib" "$GIF/nativedeps/merge/giflib"
-tar -xjf "$SOURCES/giflib.tar.bz2" -C "$SOURCES/giflib"
+# `--no-same-owner`: run as root, tar gives the files the owner recorded in the archive, and the
+# CI agent then can't delete them from its checkout.
+tar --no-same-owner -xjf "$SOURCES/giflib.tar.bz2" -C "$SOURCES/giflib"
 cp "$SOURCES"/giflib/giflib-5.1.4/lib/*.c "$SOURCES"/giflib/giflib-5.1.4/lib/*.h "$GIF/nativedeps/merge/giflib/"
 cp "$GIF"/src/main/jni/third-party/giflib/*.mk "$GIF/nativedeps/merge/giflib/"
 "$RUNTIME_NDK/ndk-build" \
