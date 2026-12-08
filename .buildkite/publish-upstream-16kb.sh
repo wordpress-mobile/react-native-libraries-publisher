@@ -35,6 +35,12 @@ apt-get install --yes build-essential libicu-dev
 npm install --global yarn@1.22.22
 sdkmanager --install "ndk;25.1.8937393" "ndk;27.2.12479018" "cmake;3.22.1"
 
+# The published libraries hold the paths they were built in: React Native in `/root/react-native`
+# and Gradle's files in `/root/.gradle`. Building in the same places gives the same strings. In
+# the build image `/root/.gradle` is a link, and Gradle records the folder it points to.
+if [ -L /root/.gradle ]; then
+    rm /root/.gradle
+fi
 REACT_NATIVE_DIR=/root/react-native upstream-16kb/build.sh
 .buildkite/check-16kb-alignment.sh upstream-16kb/build/rebuilt
 
