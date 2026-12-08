@@ -7,9 +7,9 @@
 # Each library is built from its upstream tag with the NDK it was first published with. The only
 # change is two linker flags, so the machine code stays the published code.
 #
-# Needs git, curl, unzip, sha256sum, JDK 17, Node 18 or newer, Yarn 1, make and a C++ compiler for
-# this machine (Hermes builds its own compiler before it builds the library), and in
-# `ANDROID_HOME` the two NDKs below and CMake 3.22.1.
+# Needs git, curl, unzip, sha256sum, JDK 17, Node 18 or newer, Yarn 1, and in `ANDROID_HOME` the two
+# NDKs below and CMake 3.22.1. Hermes builds its own compiler for this machine before it builds the
+# library, which needs make, a C++ compiler and, on Linux, ICU's headers (`libicu-dev`).
 
 set -euo pipefail
 

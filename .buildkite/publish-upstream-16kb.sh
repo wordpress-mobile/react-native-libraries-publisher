@@ -28,10 +28,10 @@ if [ ${#TO_PUBLISH[@]} -eq 0 ]; then
     exit 0
 fi
 
-# The build image has neither Yarn nor a C++ compiler for the host, and no NDK or CMake.
+# The build image has no Yarn, no C++ compiler or ICU headers for the host, and no NDK or CMake.
 # React Native's build needs all of them. See `upstream-16kb/build.sh`.
 apt-get update
-apt-get install --yes build-essential
+apt-get install --yes build-essential libicu-dev
 npm install --global yarn@1.22.22
 sdkmanager --install "ndk;25.1.8937393" "ndk;27.2.12479018" "cmake;3.22.1"
 
