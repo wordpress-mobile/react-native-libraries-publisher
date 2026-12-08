@@ -14,6 +14,10 @@ steps:
     command: |
       npm install
       ./gradlew publishToMavenLocal
+
+      # Reanimated is the only one of these libraries with native code.
+      unzip -q ~/.m2/repository/org/wordpress/react-native-libraries/*/react-native-reanimated/*/*.aar "jni/arm64-v8a/*" "jni/x86_64/*" -d reanimated-libraries
+      .buildkite/check-16kb-alignment.sh reanimated-libraries
     plugins:
       - *docker-container
   - label: "Publish to S3"

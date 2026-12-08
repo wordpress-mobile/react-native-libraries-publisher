@@ -36,6 +36,7 @@ npm install --global yarn@1.22.22
 sdkmanager --install "ndk;25.1.8937393" "ndk;27.2.12479018" "cmake;3.22.1"
 
 REACT_NATIVE_DIR=/root/react-native upstream-16kb/build.sh
+.buildkite/check-16kb-alignment.sh upstream-16kb/build/rebuilt
 
 for package in "${TO_PUBLISH[@]}"
 do

@@ -75,6 +75,8 @@ upstream-16kb/build.sh
 - [`build.gradle.kts`](upstream-16kb/build.gradle.kts) puts the rebuilt libraries into the published packages. Everything else in a package is the published file: the Java classes, the 32-bit libraries, the POM and the Gradle metadata, apart from the group.
 - Two libraries can't be built that way. `libc++_shared.so` ships prebuilt in the NDK, so it comes from NDK r27c, the first one that aligns it to 16 KB. Fresco's GIF library was first built with NDK r16, so it is built with r27c too.
 
+Before CI publishes them, [`check-16kb-alignment.sh`](.buildkite/check-16kb-alignment.sh) runs Google's own alignment check on the rebuilt libraries. CI runs it on Reanimated's native library too.
+
 The names and versions are the upstream ones, so a client only changes the group, for example with a `resolutionStrategy.eachDependency` rule that sends `com.facebook.react:react-android` to `org.wordpress.react-native-libraries.v7:react-android`.
 
 ## How to include the artifact in Gutenberg
