@@ -1,0 +1,39 @@
+diff --git a/imagepipeline-native/src/main/jni/Application.mk b/imagepipeline-native/src/main/jni/Application.mk
+index a8ca566..123721d 100644
+--- a/imagepipeline-native/src/main/jni/Application.mk
++++ b/imagepipeline-native/src/main/jni/Application.mk
+@@ -13,7 +13,7 @@ NDK_MODULE_PATH := $(APP_MK_DIR)$(HOST_DIRSEP)$(APP_MK_DIR)../../../nativedeps/m
+ APP_STL := c++_static
+ 
+ # Make sure every shared lib includes a .note.gnu.build-id header
+-APP_LDFLAGS := -Wl,--build-id
++APP_LDFLAGS := -Wl,--build-id -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384
+ 
+ NDK_TOOLCHAIN_VERSION := clang
+ 
+diff --git a/native-filters/src/main/jni/Application.mk b/native-filters/src/main/jni/Application.mk
+index 424dd30..d6805be 100644
+--- a/native-filters/src/main/jni/Application.mk
++++ b/native-filters/src/main/jni/Application.mk
+@@ -13,7 +13,7 @@ NDK_MODULE_PATH := $(APP_MK_DIR)$(HOST_DIRSEP)$(APP_MK_DIR)../../../nativedeps/m
+ APP_STL := c++_static
+ 
+ # Make sure every shared lib includes a .note.gnu.build-id header
+-APP_LDFLAGS := -Wl,--build-id
++APP_LDFLAGS := -Wl,--build-id -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384
+ 
+ NDK_TOOLCHAIN_VERSION := clang
+ 
+diff --git a/native-imagetranscoder/src/main/jni/Application.mk b/native-imagetranscoder/src/main/jni/Application.mk
+index be81cc7..c1e3048 100644
+--- a/native-imagetranscoder/src/main/jni/Application.mk
++++ b/native-imagetranscoder/src/main/jni/Application.mk
+@@ -13,7 +13,7 @@ NDK_MODULE_PATH := $(APP_MK_DIR)$(HOST_DIRSEP)$(APP_MK_DIR)../../../nativedeps/m
+ APP_STL := c++_static
+ 
+ # Make sure every shared lib includes a .note.gnu.build-id header
+-APP_LDFLAGS := -Wl,--build-id
++APP_LDFLAGS := -Wl,--build-id -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384
+ 
+ NDK_TOOLCHAIN_VERSION := clang
+ 

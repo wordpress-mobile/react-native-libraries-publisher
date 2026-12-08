@@ -4,8 +4,8 @@ import org.json.JSONObject
 // This value is introduced to control breaking changes to the publisher itself.
 // Whenever we need to make a change, such as updating the `compileSdkVersion`, we will want to
 // publish the artifacts of the libraries again using the version. However, we don't want to
-// override existing artifacts, so we are using a hardcoded value that's supposed to be updated
-// after every breaking change.
+// override existing artifacts, so we are using a value hardcoded in `gradle.properties` that's
+// supposed to be updated after every breaking change. The `upstream-16kb` build reads it too.
 //
 // For example, let's say we have already published the `9.13.6` version of the `react-native-svg`
 // library with `compileSdkVersion = 30`. Then, we decided to update the `compileSdkVersion` to 31.
@@ -15,7 +15,7 @@ import org.json.JSONObject
 // Although this allows different clients to use different artifacts, since we only have one client
 // this is now the most important use case for this implementation. Instead, this implementation
 // aims to make it easier to test publisher changes without having to override the artifacts.
-val publisherVersion = "v7"
+val publisherVersion: String by project
 
 // Pull request builds set this to publish under a group of their own, such as `v7-pr40-05d80fb`,
 // so that a client can build against a change before it is merged.
