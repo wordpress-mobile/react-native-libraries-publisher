@@ -9,17 +9,21 @@
 # Don't add `-z common-page-size=16384`: with these NDKs it can end a library's RELRO range past
 # the library's last page, and Android 14 and earlier refuse to load such a library.
 #
-# Needs git, curl, unzip, sha256sum, JDK 17, Node 18 or newer, Yarn 1, and in `ANDROID_HOME` the two
-# NDKs below and CMake 3.22.1. Hermes builds its own compiler for this machine before it builds the
-# library, which needs make, a C++ compiler and, on Linux, ICU's headers (`libicu-dev`).
+# Needs git, curl, unzip, sha256sum, JDK 17, Node 18 or newer, Yarn 1, and in `ANDROID_HOME` CMake
+# 3.22.1 and the NDKs at `ORIGINAL_NDK` and `GIF_NDK` below. Hermes builds its own compiler for this
+# machine before it builds the library, which needs make, a C++ compiler and, on Linux, ICU's
+# headers (`libicu-dev`).
 
 set -euo pipefail
 
 # What React Native 0.73.3, Hermes and fbjni 0.5.1 were built with. Fresco 3.1.3 used the same
 # compiler in r25.
 ORIGINAL_NDK="$ANDROID_HOME/ndk/25.1.8937393"
-# The first NDK whose `libc++_shared.so` is aligned to 16 KB.
-RUNTIME_NDK="$ANDROID_HOME/ndk/27.2.12479018"
+# For Fresco's GIF library, whose own NDK predates 16 KB pages.
+GIF_NDK="$ANDROID_HOME/ndk/27.2.12479018"
+# Google's build of NDK r25 whose `libc++_shared.so` is aligned to 16 KB. No released r25 has one.
+RUNTIME_NDK_BUILD=12161346
+RUNTIME_NDK_SHA256=808c4a9fca018aaf1eabc359fa157941350fabcbae4cae62ad762e81066759cd
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SOURCES="$HERE/build/sources"
@@ -97,8 +101,8 @@ collect "$SOURCES/fresco/native-filters/build/outputs/aar/native-filters-release
 collect "$SOURCES/fresco/native-imagetranscoder/build/outputs/aar/native-imagetranscoder-release.aar" nativeimagetranscoder
 
 # The editor pins Fresco's GIF module at 2.0.0. Its published library was built with NDK r16, which
-# predates 16 KB pages, so this one is built with the newer NDK and its setting for them. The steps
-# are the ones Fresco 2.0.0's own Gradle build runs.
+# predates 16 KB pages, so this one is built with NDK r27c and its setting for them. The steps are
+# the ones Fresco 2.0.0's own Gradle build runs.
 echo "--- Building Fresco's GIF library"
 checkout facebook/fresco v2.0.0 49f9a756549ec0077bb28fdcf30f30106fdf8c73 "$SOURCES/fresco-2.0.0"
 GIF="$SOURCES/fresco-2.0.0/animated-gif"
@@ -111,7 +115,7 @@ mkdir -p "$SOURCES/giflib" "$GIF/nativedeps/merge/giflib"
 tar --no-same-owner -xjf "$SOURCES/giflib.tar.bz2" -C "$SOURCES/giflib"
 cp "$SOURCES"/giflib/giflib-5.1.4/lib/*.c "$SOURCES"/giflib/giflib-5.1.4/lib/*.h "$GIF/nativedeps/merge/giflib/"
 cp "$GIF"/src/main/jni/third-party/giflib/*.mk "$GIF/nativedeps/merge/giflib/"
-"$RUNTIME_NDK/ndk-build" \
+"$GIF_NDK/ndk-build" \
     NDK_PROJECT_PATH=null \
     NDK_APPLICATION_MK=../Application.mk \
     NDK_OUT="$SOURCES/gifimage/obj" \
@@ -124,18 +128,23 @@ for abi in arm64-v8a x86_64; do
     cp "$SOURCES/gifimage/libs/$abi/libgifimage.so" "$REBUILT/animated-gif/$abi/"
 done
 
-# `libc++_shared.so` ships prebuilt in the NDK and can't be rebuilt, so it comes from the newer NDK,
-# stripped the way the Android Gradle plugin strips it. React Native's package carries its own
-# copies of it and of `libfbjni.so`; they get the same files as fbjni's package, so the app ends
-# up with the same library whichever package it takes it from.
+# `libc++_shared.so` ships prebuilt in the NDK and can't be rebuilt, so it comes from Google's
+# 16 KB build of r25, stripped the way the Android Gradle plugin strips it. A newer NDK's is
+# aligned too, but Google recommends running code with the C++ runtime of the NDK that built it.
+# React Native's package carries its own copies of it and of `libfbjni.so`; they get the same files
+# as fbjni's package, so the app ends up with the same library whichever package it takes it from.
 echo "--- Adding libc++_shared.so and libfbjni.so"
+curl --fail --silent --show-error --location --output "$SOURCES/runtime-ndk.zip" \
+    "https://ci.android.com/builds/submitted/$RUNTIME_NDK_BUILD/linux/latest/raw/android-ndk-$RUNTIME_NDK_BUILD-linux-x86_64.zip"
+test "$(sha256sum < "$SOURCES/runtime-ndk.zip" | cut -d" " -f1)" = "$RUNTIME_NDK_SHA256"
 for target in arm64-v8a:aarch64-linux-android x86_64:x86_64-linux-android; do
     abi="${target%%:*}"
     triple="${target##*:}"
+    mkdir -p "$SOURCES/runtime/$abi"
+    unzip -q -j "$SOURCES/runtime-ndk.zip" "*/sysroot/usr/lib/$triple/libc++_shared.so" -d "$SOURCES/runtime/$abi"
     for package in fbjni react-android-debug react-android-release; do
-        "$RUNTIME_NDK"/toolchains/llvm/prebuilt/*/bin/llvm-strip --strip-unneeded \
-            -o "$REBUILT/$package/$abi/libc++_shared.so" \
-            "$RUNTIME_NDK"/toolchains/llvm/prebuilt/*/sysroot/usr/lib/"$triple"/libc++_shared.so
+        "$ORIGINAL_NDK"/toolchains/llvm/prebuilt/*/bin/llvm-strip --strip-unneeded \
+            -o "$REBUILT/$package/$abi/libc++_shared.so" "$SOURCES/runtime/$abi/libc++_shared.so"
     done
     for package in react-android-debug react-android-release; do
         cp "$REBUILT/fbjni/$abi/libfbjni.so" "$REBUILT/$package/$abi/libfbjni.so"
