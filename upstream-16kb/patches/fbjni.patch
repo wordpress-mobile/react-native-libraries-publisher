@@ -6,7 +6,7 @@ index 74425a2..65d6cd9 100644
  )
  
  add_library(fbjni SHARED ${fbjni_SOURCES})
-+target_link_options(fbjni PRIVATE -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384)
++target_link_options(fbjni PRIVATE -Wl,-z,max-page-size=16384)
  set_target_properties(fbjni PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
  
  target_compile_options(fbjni PRIVATE ${FBJNI_COMPILE_OPTIONS})

@@ -5,7 +5,9 @@
 # `./gradlew -p upstream-16kb …` then puts the rebuilt libraries into those packages.
 #
 # Each library is built from its upstream tag with the NDK it was first published with. The only
-# change is two linker flags, so the machine code stays the published code.
+# change is one linker flag, `-z max-page-size=16384`, so the machine code stays the published code.
+# Don't add `-z common-page-size=16384`: with these NDKs it can end a library's RELRO range past
+# the library's last page, and Android 14 and earlier refuse to load such a library.
 #
 # Needs git, curl, unzip, sha256sum, JDK 17, Node 18 or newer, Yarn 1, and in `ANDROID_HOME` the two
 # NDKs below and CMake 3.22.1. Hermes builds its own compiler for this machine before it builds the

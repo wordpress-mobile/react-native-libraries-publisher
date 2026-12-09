@@ -8,7 +8,7 @@ index 8ba4122..470d2bd 100644
  
 +# Google Play requires 64-bit native libraries aligned to 16 KB pages.
 +if(ANDROID_ABI STREQUAL "arm64-v8a" OR ANDROID_ABI STREQUAL "x86_64")
-+    string(APPEND CMAKE_SHARED_LINKER_FLAGS " -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384")
++    string(APPEND CMAKE_SHARED_LINKER_FLAGS " -Wl,-z,max-page-size=16384")
 +endif()
 +
  if(${IS_NEW_ARCHITECTURE_ENABLED})
