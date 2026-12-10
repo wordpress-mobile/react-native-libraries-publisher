@@ -57,7 +57,7 @@ collect() { # collect <aar> <package>
 
 echo "--- Downloading the published packages"
 while read -r _ path; do
-    curl --fail --silent --show-error --location --create-dirs \
+    curl --fail --silent --show-error --location --retry 5 --create-dirs \
         --output "$PUBLISHED/$path" "https://repo1.maven.org/maven2/$path"
 done < "$HERE/published.sha256"
 (cd "$PUBLISHED" && sha256sum --check --quiet "$HERE/published.sha256")
@@ -106,7 +106,7 @@ collect "$SOURCES/fresco/native-imagetranscoder/build/outputs/aar/native-imagetr
 echo "--- Building Fresco's GIF library"
 checkout facebook/fresco v2.0.0 49f9a756549ec0077bb28fdcf30f30106fdf8c73 "$SOURCES/fresco-2.0.0"
 GIF="$SOURCES/fresco-2.0.0/animated-gif"
-curl --fail --silent --show-error --location --output "$SOURCES/giflib.tar.bz2" \
+curl --fail --silent --show-error --location --retry 5 --output "$SOURCES/giflib.tar.bz2" \
     "https://launchpad.net/ubuntu/+archive/primary/+files/giflib_5.1.4.orig.tar.bz2"
 test "$(sha256sum < "$SOURCES/giflib.tar.bz2" | cut -d" " -f1)" = "df27ec3ff24671f80b29e6ab1c4971059c14ac3db95406884fc26574631ba8d5"
 mkdir -p "$SOURCES/giflib" "$GIF/nativedeps/merge/giflib"
@@ -134,7 +134,7 @@ done
 # React Native's package carries its own copies of it and of `libfbjni.so`; they get the same files
 # as fbjni's package, so the app ends up with the same library whichever package it takes it from.
 echo "--- Adding libc++_shared.so and libfbjni.so"
-curl --fail --silent --show-error --location --output "$SOURCES/runtime-ndk.zip" \
+curl --fail --silent --show-error --location --retry 5 --output "$SOURCES/runtime-ndk.zip" \
     "https://ci.android.com/builds/submitted/$RUNTIME_NDK_BUILD/linux/latest/raw/android-ndk-$RUNTIME_NDK_BUILD-linux-x86_64.zip"
 test "$(sha256sum < "$SOURCES/runtime-ndk.zip" | cut -d" " -f1)" = "$RUNTIME_NDK_SHA256"
 for target in arm64-v8a:aarch64-linux-android x86_64:x86_64-linux-android; do
