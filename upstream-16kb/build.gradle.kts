@@ -49,8 +49,8 @@ subprojects {
     val baseName = "$name-${upstream.version}"
     val published = publishedRoot.resolve("${upstream.group.replace('.', '/')}/$name/${upstream.version}")
 
-    // The published AAR with its 64-bit libraries replaced by the rebuilt ones. Every other
-    // entry, including the 32-bit libraries, is the published one.
+    // The published AAR with the 64-bit libraries under `jni` replaced by the rebuilt ones. Every
+    // other entry, including the 32-bit libraries and the copies under `prefab`, is the published one.
     val repackagedAars = upstream.buildTypes.map { buildType ->
         val suffix = if (buildType.isEmpty()) "" else "-$buildType"
         val publishedAar = published.resolve("$baseName$suffix.aar")

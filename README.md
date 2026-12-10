@@ -72,7 +72,7 @@ upstream-16kb/build.sh
 ```
 
 - [`build.sh`](upstream-16kb/build.sh) builds each library from its upstream tag with the NDK it was first published with. The only change is the linker flag in [`patches`](upstream-16kb/patches), so the machine code stays the published code. It lists the tools it needs.
-- [`build.gradle.kts`](upstream-16kb/build.gradle.kts) puts the rebuilt libraries into the published packages. Everything else in a package is the published file: the Java classes, the 32-bit libraries, the POM and the Gradle metadata, apart from the group.
+- [`build.gradle.kts`](upstream-16kb/build.gradle.kts) puts the rebuilt libraries into the published packages' `jni` folders, which is where an app takes its libraries from. Everything else in a package is the published file: the Java classes, the 32-bit libraries, the copies under `prefab` that other native code links against, the POM and the Gradle metadata, apart from the group.
 - Two libraries can't be built that way. `libc++_shared.so` ships prebuilt in the NDK, and no released r25 aligns it to 16 KB, so it comes from [Google's later build of r25](https://developer.android.com/guide/practices/page-sizes) that does. Fresco's GIF library was first built with NDK r16, so it is built with r27c.
 
 Before CI publishes them, [`check-16kb-alignment.sh`](.buildkite/check-16kb-alignment.sh) runs Google's own alignment check on the rebuilt libraries. It also fails on a library whose RELRO range ends past the library, which Android 14 and earlier refuse to load. CI runs it on Reanimated's native library too.
