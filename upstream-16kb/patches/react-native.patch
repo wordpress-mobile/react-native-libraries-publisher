@@ -1,0 +1,26 @@
+diff --git a/packages/react-native/ReactAndroid/build.gradle b/packages/react-native/ReactAndroid/build.gradle
+index 78c57eb..d091af7 100644
+--- a/packages/react-native/ReactAndroid/build.gradle
++++ b/packages/react-native/ReactAndroid/build.gradle
+@@ -528,7 +528,8 @@ android {
+                     "-DANDROID_PLATFORM=android-21",
+                     // Due to https://github.com/android/ndk/issues/1693 we're losing Android
+                     // specific compilation flags. This can be removed once we moved to NDK 25/26
+-                    "-DANDROID_USE_LEGACY_TOOLCHAIN_FILE=ON"
++                    "-DANDROID_USE_LEGACY_TOOLCHAIN_FILE=ON",
++                    "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-z,max-page-size=16384"
+ 
+                 targets "jsijniprofiler",
+                     "reactnativeblob",
+diff --git a/packages/react-native/ReactAndroid/hermes-engine/build.gradle b/packages/react-native/ReactAndroid/hermes-engine/build.gradle
+index 4cb7ad9..142ba1d 100644
+--- a/packages/react-native/ReactAndroid/hermes-engine/build.gradle
++++ b/packages/react-native/ReactAndroid/hermes-engine/build.gradle
+@@ -193,6 +193,7 @@ android {
+                 // Due to https://github.com/android/ndk/issues/1693 we're losing Android
+                 // specific compilation flags. This can be removed once we moved to NDK 25/26
+                 arguments "-DANDROID_USE_LEGACY_TOOLCHAIN_FILE=ON"
++                arguments "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-z,max-page-size=16384"
+                 targets "libhermes"
+             }
+         }

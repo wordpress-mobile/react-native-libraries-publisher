@@ -28,6 +28,12 @@ do
     ./gradlew :$project:assertVersionIsNotAlreadyPublished || EXIT_CODE=$?
     # If the project is not published already, publish it
     if [ $EXIT_CODE -eq 0 ]; then
+        # Reanimated is the only one of these libraries with native code.
+        if [ "$project" = "react-native-reanimated" ]; then
+            ./gradlew :$project:publishS3PublicationToMavenLocal
+            unzip -q ~/.m2/repository/org/wordpress/react-native-libraries/*/$project/*/*.aar "jni/arm64-v8a/*" "jni/x86_64/*" -d reanimated-libraries
+            .buildkite/check-16kb-alignment.sh reanimated-libraries
+        fi
         ./gradlew :$project:publishS3PublicationToS3Repository
     fi
 done
