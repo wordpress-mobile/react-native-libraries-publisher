@@ -14,11 +14,17 @@ nativeimagetranscoder
 animated-gif
 )
 
+# The task also fails when it can't reach S3, which is not a reason to skip a package
 TO_PUBLISH=()
 for package in "${PACKAGES[@]}"
 do
-    if ./gradlew -p upstream-16kb ":$package:assertVersionIsNotAlreadyPublished"; then
+    if OUTPUT="$(./gradlew -p upstream-16kb ":$package:assertVersionIsNotAlreadyPublished" 2>&1)"; then
         TO_PUBLISH+=("$package")
+    elif grep --quiet "is already published!" <<< "$OUTPUT"; then
+        echo "$package is already published."
+    else
+        echo "$OUTPUT"
+        exit 1
     fi
 done
 
