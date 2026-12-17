@@ -31,6 +31,7 @@ val defaultMinSdkVersion = 24
 val defaultTargetSdkVersion = 34
 val excludeAppGlideModule = true
 val kotlinVersion = "1.8.0"
+val javaVersion = JavaVersion.VERSION_1_8
 
 // Set project extra properties
 project.ext.set("compileSdkVersion", defaultCompileSdkVersion)
@@ -64,6 +65,21 @@ subprojects {
 
         mavenCentral()
         google()
+    }
+
+    // On Gradle 8, Kotlin targets the JDK's version unless told otherwise, so set Java and Kotlin together.
+    afterEvaluate {
+        configure<com.android.build.gradle.LibraryExtension> {
+            compileOptions {
+                sourceCompatibility = javaVersion
+                targetCompatibility = javaVersion
+            }
+            if (pluginManager.hasPlugin("kotlin-android")) {
+                withGroovyBuilder {
+                    "kotlinOptions" { setProperty("jvmTarget", javaVersion.toString()) }
+                }
+            }
+        }
     }
 
     configurations.all {
