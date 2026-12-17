@@ -67,7 +67,6 @@ subprojects {
         google()
     }
 
-    // On Gradle 8, Kotlin targets the JDK's version unless told otherwise. Match the Java target.
     // On Gradle 8, Kotlin targets the JDK's version unless told otherwise, so set Java and Kotlin together.
     afterEvaluate {
         configure<com.android.build.gradle.LibraryExtension> {
