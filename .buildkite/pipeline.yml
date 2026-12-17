@@ -13,7 +13,7 @@ steps:
   - label: "Publish to Maven Local (to verify build)"
     command: |
       npm install
-      ./gradlew publishToMavenLocal
+      ./gradlew publishToMavenLocal -x prepareToPublishToS3
     plugins:
       - *docker-container
   - label: "Publish to S3"
