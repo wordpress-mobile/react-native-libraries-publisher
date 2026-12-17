@@ -66,6 +66,13 @@ subprojects {
         google()
     }
 
+    // On Gradle 8, Kotlin targets the JDK's version unless told otherwise. Match the Java target.
+    pluginManager.withPlugin("kotlin-android") {
+        extensions.getByName("android").withGroovyBuilder {
+            "kotlinOptions" { setProperty("jvmTarget", "1.8") }
+        }
+    }
+
     configurations.all {
         resolutionStrategy {
             dependencySubstitution {
